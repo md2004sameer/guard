@@ -1,0 +1,58 @@
+Input, Processing, Output — Simple, in-depth explanation
+
+Input
+-----
+Input is everything the system receives to begin working. In this payment-fraud demo the input is a small, plain JSON object sent by the frontend (web page) or any client. Think of input as the question you ask the system.
+
+Key points (simple):
+- Form fields: values typed by the user, for example: amount, receiver name, receiver id (UPI ID or card last4), payment method ("upi" or "card").
+- Automatically created metadata: a transaction id and timestamp are often added by the client before sending.
+- Optional enrichment: the server may look up extra information (for example, user age from a UPI profile database) and treat that as additional input.
+
+Why input matters (in depth):
+- Completeness: The model expects a specific set of features (amount, method flags, merchant risk estimate, recent transaction counts, location distance, etc.). If many features are missing, predictions become less confident and the server marks the result as "low confidence".
+- Privacy: Sensitive fields (full card number, CVV) are intentionally not sent; only non-sensitive pieces like card last-4 are used. This reduces risk while keeping useful signals.
+- Format: Inputs must be clean and typed consistently (numbers as numbers, timestamps as ISO strings). The preprocessing step uses these types to compute numeric features the model needs.
+
+
+Processing
+----------
+Processing is what happens after the system receives the input. It converts raw values into a form the model understands, runs the model, and applies small business rules before returning a result.
+
+High-level steps (simple):
+1. Preprocessing: convert the input JSON into a fixed set of numeric features. Example: map method=="upi" to method_upi=1 and method_card=0; use amount as a number; set defaults for missing values like location distance or recent-transaction counts.
+2. Model inference: feed the prepared features into a trained ML model (Logistic Regression). The model calculates a probability that the transaction is fraudulent.
+3. Post-processing / business logic: the server maps the probability to a 1–100 score, may lower the score if the payload is sparse (conservative for low-confidence inputs), and attaches labels like "OK" or "FRAUD".
+
+Why each step matters (in depth):
+- Preprocessing: Machine learning models require numeric vectors with a stable order and scale. Preprocessing guarantees that the vector columns line up with what the model was trained on. It also fills sensible defaults to avoid accidental bias from missing fields.
+- Model inference: The Logistic Regression model outputs a probability between 0 and 1. This number summarizes how strongly the model thinks the transaction looks like fraud given the features. Interpreting the number without context can be misleading — hence post-processing.
+- Post-processing: Business rules adjust the raw model output so the system behaves safely in production. For example, if the front-end only sent a minimal payload (no behavioral signals), the server reduces the probability (marks low confidence) to avoid false positives. The server also maps probability to a human-friendly score (1–100) and adds a short verdict string.
+
+
+Output
+------
+Output is what the system sends back to the client after processing. It is the answer to the original question ("Is this payment likely fraudulent?").
+
+Typical output fields (simple):
+- score: an integer between 1 and 100 (a scaled version of the model probability).
+- probability: the model's raw probability (0.0–1.0).
+- is_fraud: a boolean indicating the model's predicted class when using a default threshold.
+- verdict: a short label such as "OK" or "FRAUD" for quick reading.
+- confidence: an optional flag set to "low" when the server had to make a prediction from sparse data.
+- transaction: echo of the input transaction metadata (transaction_id, timestamp, receiver_id) so the client can correlate results.
+
+Why output is designed like this (in depth):
+- Human readability: A 1–100 score and a short verdict let product or customer-support staff quickly triage transactions.
+- Machine-readability: The probability and boolean flags let other services (automatic rules, alerts, or logging systems) act programmatically.
+- Safety & transparency: The confidence flag warns downstream systems and operators when the model relied on limited information. Echoed transaction metadata makes the result auditable and traceable.
+
+
+Short example (input → processing → output):
+1) Input: frontend posts {"transaction_id":"txn-123","timestamp":"2025-11-14T12:00:00Z","receiver_id":"alice@bank","method":"upi","amount":500.0}
+2) Processing: server fills user_age from UPI profile, preprocesses features, model returns probability 0.01 (1%), post-processing maps to score 1 and verdict "OK".
+3) Output: {"score":1, "probability":0.01, "is_fraud":false, "verdict":"OK", "transaction":{"transaction_id":"txn-123"}}
+
+Where to go next
+- If you want the explanation tailored to a specific audience (developers, product, compliance), I can generate a short version for that audience.
+- I can also add this explanation into the repository README or serve it from an endpoint if you'd like to surface it in the demo.

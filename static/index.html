@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Fraud Detector — Demo</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+      /* Professional UI styles for Fraud Detector Demo */
+      :root {
+        --bg: #f4f6fb;
+        --card: #ffffff;
+        --muted: #6b7280;
+        --accent: #2563eb;
+        --danger: #ef4444;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --glass: rgba(255,255,255,0.6);
+        --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --success-gradient: linear-gradient(135deg, #10b981, #06b6d4);
+        --warning-gradient: linear-gradient(135deg, #f59e0b, #f97316);
+        --danger-gradient: linear-gradient(135deg, #ef4444, #dc2626);
+        --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        --header-height: 70px;
+      }
+      
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      
+      body {
+        font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+        background: var(--bg);
+        color: #0f172a;
+        line-height: 1.6;
+        min-height: 100vh;
+        padding: 0;
+      }
+      
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem;
+        display: grid;
+        grid-template-columns: 1fr 420px;
+        gap: 2rem;
+      }
+      
+      /* Header Styles */
+      .header {
+        background: white;
+        padding: 1rem 2rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1.5rem;
+      }
+      
+      .brand {
+        display: flex;
+        gap: .75rem;
+        align-items: center;
+      }
+      
+      .logo {
+        width: 44px;
+        height: 44px;
+        border-radius: 8px;
+        background: var(--primary-gradient);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 700;
+        box-shadow: 0 4px 6px rgba(102, 126, 234, 0.3);
+      }
+      
+      .title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        background: var(--primary-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      
+      .subtitle {
+        font-size: .9rem;
+        color: var(--muted);
+      }
+      
+      /* Main Content Styles */
+      .main {
+        background: var(--card);
+        padding: 2rem;
+        border-radius: 16px;
+        box-shadow: var(--card-shadow);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+      }
+      
+      .main:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.15);
+      }
+      
+      .main h2 {
+        margin-bottom: 1.5rem;
+        color: #1e293b;
+        font-weight: 700;
+        font-size: 1.8rem;
+      }
+      
+      .payment-methods {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+        background: #f8fafc;
+        padding: 0.5rem;
+        border-radius: 12px;
+      }
+      
+      .payment-header {
+        flex: 1;
+        padding: 0.75rem 1rem;
+        border: none;
+        border-radius: 8px;
+        background: transparent;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+      }
+      
+      .payment-header.active {
+        background: white;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        color: var(--accent);
+      }
+      
+      .payment-header:not(.active):hover {
+        background: rgba(255, 255, 255, 0.7);
+      }
+      
+      .payment-panel {
+        margin-top: 1rem;
+      }
+      
+      .payment-content {
+        display: none;
+        animation: fadeIn 0.5s ease;
+      }
+      
+      .payment-content.active {
+        display: block;
+      }
+      
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      
+      .payment-content h3 {
+        margin-bottom: 1.5rem;
+        color: #334155;
+        font-weight: 600;
+        font-size: 1.3rem;
+      }
+      
+      .field {
+        margin-bottom: 1.25rem;
+      }
+      
+      .field label {
+        display: block;
+        font-size: .9rem;
+        color: var(--muted);
+        margin-bottom: .5rem;
+        font-weight: 500;
+      }
+      
+      .input, select {
+        width: 100%;
+        padding: .85rem 1rem;
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+        font-size: .95rem;
+        transition: all 0.3s ease;
+        background: white;
+      }
+      
+      .input:focus, select:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+      }
+      
+      .row {
+        display: flex;
+        gap: 1rem;
+      }
+      
+      .row .field {
+        flex: 1;
+      }
+      
+      .small {
+        font-size: .85rem;
+        color: var(--muted);
+      }
+      
+      .btn {
+        background: var(--primary-gradient);
+        color: white;
+        padding: 1rem 1.5rem;
+        border-radius: 10px;
+        border: none;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        width: 100%;
+        margin-top: 1rem;
+        box-shadow: 0 4px 6px rgba(102, 126, 234, 0.3);
+      }
+      
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(102, 126, 234, 0.4);
+      }
+      
+      .btn:active {
+        transform: translateY(0);
+      }
+      
+      .actions {
+        display: flex;
+        gap: .5rem;
+        margin-top: 1rem;
+      }
+      
+      /* Sidebar Styles */
+      aside.card {
+        background: var(--card);
+        padding: 2rem;
+        border-radius: 16px;
+        box-shadow: var(--card-shadow);
+        height: fit-content;
+        position: sticky;
+        top: 2rem;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+      }
+      
+      aside.card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.15);
+      }
+      
+      .score-card {
+        display: flex;
+        flex-direction: column;
+        gap: .75rem;
+        align-items: center;
+        text-align: center;
+        padding: 1.5rem;
+        background: #f8fafc;
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+      }
+      
+      .score-num {
+        font-size: 3.5rem;
+        font-weight: 800;
+        background: var(--primary-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      
+      .score-legend {
+        font-size: 1.1rem;
+        color: var(--muted);
+        font-weight: 600;
+      }
+      
+      .score-bar {
+        width: 100%;
+        height: 14px;
+        border-radius: 14px;
+        background: #eef2f5;
+        overflow: hidden;
+        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+      }
+      
+      .score-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--success-gradient);
+        transition: width .45s ease, background .3s ease;
+        border-radius: 14px;
+      }
+      
+      .txn-details {
+        font-size: .9rem;
+        color: #0f172a;
+        background: #f8fafc;
+        padding: 1.5rem;
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+      }
+      
+      .txn-details h4 {
+        margin-bottom: 1rem;
+        color: #334155;
+        font-weight: 600;
+        font-size: 1.1rem;
+      }
+      
+      .txn-details div {
+        margin: .5rem 0;
+        display: flex;
+        justify-content: space-between;
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid #e2e8f0;
+      }
+      
+      .txn-details div:last-child {
+        border-bottom: none;
+      }
+      
+      .history-list {
+        max-height: 240px;
+        overflow: auto;
+        margin-top: .5rem;
+        border-radius: 12px;
+        border: 1px solid #eef2f5;
+        padding: 1rem;
+        background: linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.4));
+      }
+      
+      .history-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: .75rem;
+        border-radius: 8px;
+        margin-bottom: .5rem;
+        background: white;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        transition: transform 0.2s ease;
+      }
+      
+      .history-item:hover {
+        transform: translateX(5px);
+      }
+      
+      .muted {
+        color: var(--muted);
+      }
+      
+      .chip {
+        padding: .25rem .5rem;
+        border-radius: 999px;
+        background: #f3f4f6;
+        font-weight: 700;
+      }
+      
+      .spinner {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        border: 3px solid rgba(0,0,0,0.08);
+        border-top-color: var(--accent);
+        animation: spin .8s linear infinite;
+        display: inline-block;
+        vertical-align: middle;
+      }
+      
+      @keyframes spin {
+        to { transform: rotate(360deg); }
+      }
+      
+      /* Security Badge */
+      .security-badge {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        background: #f0f9ff;
+        border-radius: 8px;
+        color: #0369a1;
+        font-size: 0.85rem;
+        font-weight: 500;
+        margin-top: 1rem;
+      }
+      
+      /* Responsive */
+      @media (max-width: 900px) {
+        .container {
+          grid-template-columns: 1fr;
+          padding: 1rem;
+        }
+        
+        .header {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: .5rem;
+          padding: 1rem;
+        }
+        
+        .main, aside.card {
+          padding: 1.5rem;
+        }
+        
+        .row {
+          flex-direction: column;
+          gap: 0;
+        }
+      }
+      
+      /* Animation for score change */
+      @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+      }
+      
+      .score-num.updated {
+        animation: pulse 0.5s ease;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <div class="brand">
+        <div class="logo">
+          <i class="fas fa-shield-alt"></i>
+        </div>
+        <div>
+          <div class="title">Fraud Detector</div>
+          <div class="subtitle">Secure Payment with Real-time Fraud Detection</div>
+        </div>
+      </div>
+      <div class="security-badge">
+        <i class="fas fa-lock"></i>
+        <span>256-bit SSL Encryption • PCI DSS Compliant</span>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="main">
+        <h2>Checkout — Demo</h2>
+
+        <div class="payment-methods">
+          <button class="payment-header active" onclick="togglePayment('card')">
+            <i class="fas fa-credit-card"></i>
+            Card
+          </button>
+          <button class="payment-header" onclick="togglePayment('upi')">
+            <i class="fas fa-mobile-alt"></i>
+            UPI
+          </button>
+        </div>
+
+        <div class="payment-panel">
+          <div id="card-content" class="payment-content active">
+            <h3>Pay with card</h3>
+            <div class="field">
+              <label>Name on card</label>
+              <input id="card-name" class="input" type="text" placeholder="Rahul Kumar" />
+            </div>
+            <div class="field">
+              <label>Card number</label>
+              <input id="card-number" class="input" type="text" placeholder="1234 5678 9012 3456" />
+            </div>
+            <div class="row">
+              <div class="field small">
+                <label>Expiry (MM/YY)</label>
+                <input id="expiry-date" class="input" type="text" placeholder="04/27" />
+              </div>
+              <div class="field small">
+                <label>CVV</label>
+                <input id="cvv" class="input" type="password" placeholder="123" />
+              </div>
+            </div>
+          </div>
+
+          <div id="upi-content" class="payment-content">
+            <h3>Pay with UPI</h3>
+            <div class="field">
+              <label>UPI ID (example: alice@bank)</label>
+              <input id="upi-id" class="input" type="text" placeholder="alice@bank" />
+            </div>
+            <div class="field">
+              <label>Name (optional)</label>
+              <input id="upi-name" class="input" type="text" placeholder="Receiver name (optional)" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Amount</label>
+            <input id="amount" class="input" type="number" value="57.98" step="0.01" />
+          </div>
+
+          <div class="actions">
+            <button id="process" class="btn">
+              <i class="fas fa-lock"></i> Proceed Payment
+            </button>
+          </div>
+          
+          <div class="security-badge">
+            <i class="fas fa-shield-alt"></i>
+            <span>Your payment is secured with real-time fraud detection</span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="card">
+        <div class="score-card">
+          <div class="score-num" id="score-number">--</div>
+          <div class="score-legend" id="score-label">No result yet</div>
+          <div class="score-bar"><div id="score-fill" class="score-fill"></div></div>
+          <div class="small muted" id="prob">&nbsp;</div>
+        </div>
+
+        <div class="txn-details">
+          <h4>Transaction Details</h4>
+          <div><strong>ID:</strong> <span id="txn-id">--</span></div>
+          <div><strong>Time:</strong> <span id="txn-ts">--</span></div>
+          <div><strong>Receiver:</strong> <span id="txn-receiver">--</span> (<span id="txn-receiver-id">--</span>)</div>
+          <div><strong>Method:</strong> <span id="txn-method">--</span></div>
+          <div><strong>Amount:</strong> ₹<span id="txn-amount">--</span></div>
+        </div>
+
+        <div>
+          <h4 style="margin:.3rem 0">Recent checks</h4>
+          <div class="history-list" id="history-list"></div>
+        </div>
+      </aside>
+    </div>
+
+    <script>
+      // Keep the UI helpers and payment logic in one place and ensure elements exist.
+      function togglePayment(method) {
+        const contents = document.querySelectorAll('.payment-content');
+        contents.forEach(content => content.classList.remove('active'));
+        const headers = document.querySelectorAll('.payment-header');
+        headers.forEach(h => h.classList.remove('active'));
+        const content = document.getElementById(method + '-content');
+        if (content) content.classList.add('active');
+        // mark header active
+        try {
+          document.querySelector(`.payment-header[onclick*="${method}"]`).classList.add('active');
+        } catch(e){}
+      }
+
+      function saveHistory(record) {
+        try {
+          const key = 'fd_history_v1';
+          const cur = JSON.parse(localStorage.getItem(key) || '[]');
+          cur.unshift(record);
+          localStorage.setItem(key, JSON.stringify(cur.slice(0,25)));
+          renderHistory();
+        } catch (e) { console.warn('history save failed', e); }
+      }
+
+      function renderHistory() {
+        const key = 'fd_history_v1';
+        const cur = JSON.parse(localStorage.getItem(key) || '[]');
+        const container = document.getElementById('history-list');
+        if (!container) return;
+        container.innerHTML = '';
+        if (!cur.length) { container.innerHTML = '<div class="muted">No recent checks</div>'; return; }
+        cur.forEach(it => {
+          const el = document.createElement('div'); el.className='history-item';
+          el.innerHTML = `<div style="font-weight:700">${it.receiver_name||'--'}</div><div class="small muted">${it.method} • ₹${Number(it.amount||0).toFixed(0)}</div><div class="small muted">${new Date(it.timestamp).toLocaleString()}</div><div style="font-weight:800">${it.score}</div>`;
+          container.appendChild(el);
+        });
+      }
+
+      function updateResultUI(data, payload) {
+        const score = Number(data.score || Math.round((data.probability||0)*100));
+        const pct = Math.max(1, Math.min(100, score));
+        const scoreNum = document.getElementById('score-number'); 
+        if (scoreNum) {
+          scoreNum.textContent = score;
+          scoreNum.classList.add('updated');
+          setTimeout(() => scoreNum.classList.remove('updated'), 500);
+        }
+        
+        const scoreLabel = document.getElementById('score-label'); 
+        if (scoreLabel) {
+          scoreLabel.textContent = data.verdict || (data.is_fraud ? 'FRAUD' : 'OK');
+          // Update color based on score
+          if (score < 40) {
+            scoreLabel.style.color = '#10b981';
+          } else if (score < 70) {
+            scoreLabel.style.color = '#f59e0b';
+          } else {
+            scoreLabel.style.color = '#ef4444';
+          }
+        }
+        
+        const fill = document.getElementById('score-fill'); 
+        if (fill) { 
+          fill.style.width = pct + '%'; 
+          if (pct < 40) {
+            fill.style.background = 'var(--success-gradient)';
+          } else if (pct < 70) {
+            fill.style.background = 'var(--warning-gradient)';
+          } else {
+            fill.style.background = 'var(--danger-gradient)';
+          } 
+        }
+        
+        const probEl = document.getElementById('prob'); 
+        if (probEl) probEl.textContent = `Probability: ${(Number(data.probability||0)*100).toFixed(2)}%`;
+        
+        const txn = data.transaction || payload || {};
+        const ids = {id:'txn-id', ts:'txn-ts', receiver:'txn-receiver', receiver_id:'txn-receiver-id', method:'txn-method', amount:'txn-amount'};
+        if (document.getElementById(ids.id)) document.getElementById(ids.id).textContent = txn.transaction_id || '--';
+        if (document.getElementById(ids.ts)) document.getElementById(ids.ts).textContent = txn.timestamp || new Date().toISOString();
+        if (document.getElementById(ids.receiver)) document.getElementById(ids.receiver).textContent = txn.receiver_name || txn.receiver || '--';
+        if (document.getElementById(ids.receiver_id)) document.getElementById(ids.receiver_id).textContent = txn.receiver_id || '--';
+        if (document.getElementById(ids.method)) document.getElementById(ids.method).textContent = txn.method || '--';
+        if (document.getElementById(ids.amount)) document.getElementById(ids.amount).textContent = (txn.amount!==undefined)? Number(txn.amount).toFixed(2): '--';
+        
+        saveHistory({transaction_id: txn.transaction_id, timestamp: txn.timestamp || new Date().toISOString(), receiver_name: txn.receiver_name || txn.receiver, method: txn.method, amount: txn.amount, score: score});
+      }
+
+      async function processPayment(method) {
+        try {
+          const txnId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'txn-' + Math.random().toString(36).slice(2,10);
+          const ts = new Date().toISOString();
+          const amount = Number((document.getElementById('amount') && document.getElementById('amount').value) || 57.98);
+
+          let receiver_name = '';
+          let receiver_id = '';
+
+          if (method === 'card') {
+            const nameEl = document.getElementById('card-name');
+            const numEl = document.getElementById('card-number');
+            const expEl = document.getElementById('expiry-date');
+            const cvvEl = document.getElementById('cvv');
+            if (!nameEl || !numEl || !expEl || !cvvEl) { alert('Card fields missing'); return; }
+            const name = nameEl.value.trim();
+            const cardNum = (numEl.value || '').replace(/\s+/g, '');
+            const expiry = (expEl.value || '').trim();
+            const cvv = (cvvEl.value || '').trim();
+            if (!name) { alert('Please enter the name on card.'); return; }
+            if (!/^[0-9]{12,19}$/.test(cardNum)) { alert('Enter a valid card number (12-19 digits)'); return; }
+            if (!/^[0-9]{2}\/[0-9]{2}$/.test(expiry)) { alert('Enter expiry in MM/YY format'); return; }
+            if (!/^[0-9]{3,4}$/.test(cvv)) { alert('Enter a valid CVV (3 or 4 digits)'); return; }
+            receiver_name = name;
+            receiver_id = cardNum.slice(-4);
+          } else if (method === 'upi') {
+            const upiEl = document.getElementById('upi-id');
+            if (!upiEl) { alert('UPI field missing'); return; }
+            const upi = upiEl.value.trim();
+            const nameEl = document.getElementById('upi-name');
+            const name = nameEl ? nameEl.value.trim() : '';
+            if (!upi) { alert('Please enter a UPI ID'); return; }
+            receiver_id = upi;
+            receiver_name = name || upi;
+          } else {
+            alert('Unsupported payment method: ' + method);
+            return;
+          }
+
+          const payload = { transaction_id: txnId, timestamp: ts, receiver_name: receiver_name, receiver_id: receiver_id, method: method, amount: amount };
+
+          // Show loading state
+          const processBtn = document.getElementById('process');
+          const originalText = processBtn.innerHTML;
+          processBtn.innerHTML = '<i class="fas fa-spinner spinner"></i> Checking for Fraud...';
+          processBtn.disabled = true;
+
+          // Simulate API call with timeout
+          setTimeout(async () => {
+            try {
+              const res = await fetch('/predict', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+              const data = await res.json();
+              if (!res.ok) {
+                updateResultUI({score:0, probability:0, verdict:'ERROR', error: data.error || res.statusText}, payload);
+                return;
+              }
+
+              const prob = (data.probability || 0) * 100;
+              const score = data.score || Math.round(prob);
+              const verdict = data.verdict || (data.is_fraud ? 'FRAUD' : 'OK');
+
+              updateResultUI(Object.assign({}, data, {score: score, verdict: verdict, transaction: payload}), payload);
+              
+              // Show appropriate alert based on result
+              if (score > 70) {
+                alert(`⚠️ High fraud risk detected (${score}%)! Transaction blocked.`);
+              } else if (score > 40) {
+                alert(`⚠️ Moderate risk detected (${score}%). Proceed with caution.`);
+              } else {
+                alert(`✅ Low risk detected (${score}%). Transaction approved.`);
+              }
+            } catch (err) {
+              console.error(err);
+              updateResultUI({score:0, probability:0, verdict:'ERROR', error: (err && err.message) ? err.message : String(err)}, {transaction_id:'error'});
+            } finally {
+              // Reset button
+              processBtn.innerHTML = originalText;
+              processBtn.disabled = false;
+            }
+          }, 1500);
+
+        } catch (err) {
+          console.error(err);
+          updateResultUI({score:0, probability:0, verdict:'ERROR', error: (err && err.message) ? err.message : String(err)}, {transaction_id:'error'});
+          
+          // Reset button
+          const processBtn = document.getElementById('process');
+          processBtn.innerHTML = '<i class="fas fa-lock"></i> Proceed Payment';
+          processBtn.disabled = false;
+        }
+      }
+
+      // formatting handlers
+      document.addEventListener('input', function(e){
+        if (e.target && e.target.id === 'card-number') {
+          let value = e.target.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+          let formattedValue = value.match(/.{1,4}/g)?.join(' ');
+          if (formattedValue) e.target.value = formattedValue;
+        }
+        if (e.target && e.target.id === 'expiry-date') {
+          let value = e.target.value.replace(/\D/g, '');
+          if (value.length >= 2) e.target.value = value.substring(0,2) + '/' + value.substring(2,4);
+        }
+      });
+
+      // wire process button
+      document.addEventListener('DOMContentLoaded', function(){
+        const procBtn = document.getElementById('process');
+        if (procBtn) procBtn.addEventListener('click', function(){
+          const upiContent = document.getElementById('upi-content');
+          const cardContent = document.getElementById('card-content');
+          let method = 'card';
+          if (upiContent && upiContent.classList.contains('active')) method = 'upi';
+          else if (cardContent && cardContent.classList.contains('active')) method = 'card';
+          processPayment(method);
+        });
+        try { renderHistory(); } catch(e){}
+      });
+    </script>
+  </body>
+</html>
