@@ -1,5 +1,7 @@
 # Fraud detector demo (synthetic)
 
+you can access the website using this link : https://guard-0lbi.onrender.com
+
 This is a minimal demo that trains a small logistic regression model on a synthetic dataset to detect likely fraudulent transactions. It includes:
 
 - `train.py` - generate data, train model and save `model.joblib`
