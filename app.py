@@ -4,7 +4,7 @@ Simple Flask app exposing a /predict endpoint and serving a static frontend.
 """
 from pathlib import Path
 from flask import Flask, request, jsonify, send_from_directory
-from model_utils import load_model, preprocess_single, MODEL_PATH
+from model_utils import load_model, load_all_models, preprocess_single, MODEL_PATH
 import db_utils
 
 # ensure DB exists
@@ -13,12 +13,13 @@ db_utils.init_db()
 app = Flask(__name__, static_folder="static")
 
 
-try:
-    model = load_model(MODEL_PATH)
-    print(f"Loaded model from {MODEL_PATH}")
-except Exception as e:
-    model = None
-    print("Model not loaded:", e)
+models = load_all_models()
+model = models.get('logreg') or next(iter(models.values()), None)
+print(f"Available models: {list(models.keys())}")
+if model:
+    print("Default model loaded.")
+else:
+    print("No model loaded. Run train.py first.")
 
 
 @app.route("/", methods=["GET"])
@@ -42,7 +43,23 @@ def predict():
                 payload["user_age"] = prof.get("age")
     try:
         X = preprocess_single(payload)
-        prob = float(model.predict_proba(X)[0, 1])
+        # run all available models and combine
+        model_probs = {}
+        for name, m in models.items():
+            try:
+                p = float(m.predict_proba(X)[0, 1])
+            except Exception:
+                # some models may not implement predict_proba
+                p = float(m.predict(X)[0])
+            model_probs[name] = p
+
+        # ensemble probability: average of model probabilities (if multiple models)
+        if model_probs:
+            ensemble_prob = sum(model_probs.values()) / len(model_probs)
+        else:
+            return jsonify({"error": "No models available"}), 500
+
+        prob = float(ensemble_prob)
         # If frontend sent very sparse payload (no behavioral features),
         # lower confidence for card payments to avoid marking minimal checkouts as fraud.
         features_provided = any(k in payload for k in [
@@ -82,6 +99,7 @@ def predict():
             "is_fraud": label,
             "verdict": verdict,
             "transaction": transaction,
+            "per_model": model_probs,
         }
         if low_confidence:
             resp["confidence"] = "low"
@@ -104,5 +122,18 @@ def upi_profile():
 
 
 if __name__ == "__main__":
-    # Run dev server. After training, start with: python app.py
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    # Run dev server. Try to bind to FD_PORT (env) or 5000; if port is busy, try next few ports.
+    import os
+
+    start_port = int(os.environ.get("FD_PORT", "5000"))
+    max_tries = 10
+    for p in range(start_port, start_port + max_tries):
+        try:
+            print(f"Starting server on port {p}...")
+            app.run(host="0.0.0.0", port=p, debug=True)
+            break
+        except OSError as e:
+            print(f"Port {p} unavailable: {e}")
+            if p == start_port + max_tries - 1:
+                print(f"Could not bind to any port between {start_port} and {start_port+max_tries-1}. Exiting.")
+                raise

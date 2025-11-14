@@ -82,7 +82,10 @@
         font-size: 1.5rem;
         font-weight: 700;
         background: var(--primary-gradient);
+        /* support both standard and webkit-prefixed background-clip */
+        background-clip: text;
         -webkit-background-clip: text;
+        color: transparent; /* fallback */
         -webkit-text-fill-color: transparent;
       }
       
@@ -276,7 +279,9 @@
         font-size: 3.5rem;
         font-weight: 800;
         background: var(--primary-gradient);
+        background-clip: text;
         -webkit-background-clip: text;
+        color: transparent;
         -webkit-text-fill-color: transparent;
       }
       

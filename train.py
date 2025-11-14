@@ -10,11 +10,13 @@ import pandas as pd
 
 from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LogisticRegression
+from sklearn.tree import DecisionTreeClassifier
 from sklearn.metrics import accuracy_score, roc_auc_score
 import joblib
 
 
 MODEL_PATH = Path(__file__).parent / "model.joblib"
+MODEL_DT_PATH = Path(__file__).parent / "model_dt.joblib"
 
 
 def make_synthetic_data(n=10000, random_state=42):
@@ -99,10 +101,48 @@ def train_and_save(df, output_path=MODEL_PATH):
     print(f"Saved model to: {output_path}")
 
 
+def train_and_save_dt(df, output_path=MODEL_DT_PATH):
+    X = df[
+        [
+            "amount",
+            "method_upi",
+            "method_card",
+            "merchant_risk",
+            "transactions_24h",
+            "location_distance",
+            "time_delta",
+            "user_age",
+        ]
+    ]
+    y = df["is_fraud"]
+
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.2, random_state=42, stratify=y
+    )
+
+    dt = DecisionTreeClassifier(random_state=42, class_weight="balanced")
+    dt.fit(X_train, y_train)
+
+    preds = dt.predict(X_test)
+    probs = dt.predict_proba(X_test)[:, 1]
+
+    acc = accuracy_score(y_test, preds)
+    try:
+        auc = roc_auc_score(y_test, probs)
+    except Exception:
+        auc = float("nan")
+
+    print(f"Trained DecisionTree: accuracy={acc:.4f}, auc={auc:.4f}")
+    joblib.dump(dt, output_path)
+    print(f"Saved DecisionTree to: {output_path}")
+
+
 def main():
     print("Generating synthetic dataset...")
     df = make_synthetic_data(n=12000)
     train_and_save(df)
+    # also train a Decision Tree model and save it
+    train_and_save_dt(df)
 
 
 if __name__ == "__main__":

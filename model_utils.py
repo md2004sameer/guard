@@ -9,6 +9,7 @@ import pandas as pd
 
 
 MODEL_PATH = Path(__file__).parent / "model.joblib"
+MODEL_DT_PATH = Path(__file__).parent / "model_dt.joblib"
 
 
 def load_model(path: str | Path = MODEL_PATH):
@@ -16,6 +17,22 @@ def load_model(path: str | Path = MODEL_PATH):
     if not path.exists():
         raise FileNotFoundError(f"Model file not found at {path}. Run train.py first.")
     return joblib.load(path)
+
+
+def load_all_models():
+    """Load available models and return a dict: {'logreg': model, 'dt': model} if present."""
+    models = {}
+    if MODEL_PATH.exists():
+        try:
+            models['logreg'] = joblib.load(MODEL_PATH)
+        except Exception:
+            pass
+    if MODEL_DT_PATH.exists():
+        try:
+            models['dt'] = joblib.load(MODEL_DT_PATH)
+        except Exception:
+            pass
+    return models
 
 
 def preprocess_single(payload: dict):
